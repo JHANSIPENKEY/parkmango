@@ -1,0 +1,128 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global safety net: default deny all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Helper primitives
+    function isValidId(id) {
+      return id is string && id.size() > 0 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isEmailVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isBootstrappedAdmin() {
+      return isEmailVerified() && request.auth.token.email == "jhansipenkey@gmail.com";
+    }
+
+    function isWhitelistedAdminEmail() {
+      return isEmailVerified()
+        && request.auth.token.email is string
+        && exists(/databases/$(database)/documents/authorized_admins/$(request.auth.token.email));
+    }
+
+    function isAdmin() {
+      return isBootstrappedAdmin()
+        || (isSignedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid)))
+        || isWhitelistedAdminEmail();
+    }
+
+    function isValidAdminUser(data) {
+      return data.keys().hasAll(['email', 'role'])
+        && data.keys().hasOnly(['email', 'role', 'createdAt'])
+        && data.email is string && data.email.size() > 0 && data.email.size() <= 200
+        && data.role is string && data.role.size() > 0 && data.role.size() <= 50;
+    }
+
+    function isValidAuthorizedAdmin(data) {
+      return data.keys().hasAll(['email', 'role'])
+        && data.keys().hasOnly(['email', 'displayName', 'role', 'loginMethod', 'addedBy', 'createdAt'])
+        && data.email is string && data.email.size() > 0 && data.email.size() <= 200
+        && data.role is string && data.role.size() > 0 && data.role.size() <= 60;
+    }
+
+    function isValidMangoVariety(data) {
+      return data.keys().hasAll(['varietyName', 'slug', 'shortDescription', 'mainImageUrl', 'isPublished'])
+        && data.varietyName is string && data.varietyName.size() > 0 && data.varietyName.size() <= 150
+        && data.slug is string && data.slug.size() > 0 && data.slug.size() <= 150
+        && data.shortDescription is string && data.shortDescription.size() <= 500
+        && data.mainImageUrl is string && data.mainImageUrl.size() <= 2048
+        && data.isPublished is bool;
+    }
+
+    function isValidWebsiteContent(data) {
+      return data.keys().hasAll(['sectionName', 'heading', 'description'])
+        && data.sectionName is string && data.sectionName.size() > 0 && data.sectionName.size() <= 100
+        && data.heading is string && data.heading.size() <= 300
+        && data.description is string && data.description.size() <= 5000;
+    }
+
+    // Health check connection document
+    match /test/{docId} {
+      allow get: if isValidId(docId);
+    }
+
+    // Admins UID registry (PII-isolated)
+    match /admins/{uid} {
+      allow get: if isValidId(uid) && isSignedIn() && (request.auth.uid == uid || isAdmin());
+      allow list: if isAdmin();
+      allow create, update: if isValidId(uid) && isValidAdminUser(incoming()) && (
+        isAdmin() ||
+        (isEmailVerified() && request.auth.uid == uid && (
+          request.auth.token.email == "jhansipenkey@gmail.com" ||
+          exists(/databases/$(database)/documents/authorized_admins/$(request.auth.token.email))
+        ))
+      );
+      allow delete: if isValidId(uid) && isAdmin();
+    }
+
+    // Authorized Admin Emails whitelist (PII-isolated: users can only check their own email doc)
+    match /authorized_admins/{email} {
+      allow get: if isSignedIn() && (
+        (request.auth.token.email is string && request.auth.token.email == email) ||
+        isAdmin()
+      );
+      allow list: if isAdmin();
+      allow create, update: if isAdmin() && isValidAuthorizedAdmin(incoming());
+      allow delete: if isAdmin();
+    }
+
+    // Mango Varieties:
+    // Public visitors can read published varieties only. Admins can read all and manage.
+    match /mango_varieties/{varietyId} {
+      allow get: if isValidId(varietyId) && (resource.data.isPublished == true || isAdmin());
+      allow list: if resource.data.isPublished == true || isAdmin();
+      allow create, update: if isValidId(varietyId) && isAdmin() && isValidMangoVariety(incoming());
+      allow delete: if isValidId(varietyId) && isAdmin();
+    }
+
+    // Website Content (editorial sections, banners, profile bio):
+    match /website_content/{sectionId} {
+      allow get: if isValidId(sectionId);
+      allow list: if true;
+      allow create, update: if isValidId(sectionId) && isAdmin() && isValidWebsiteContent(incoming());
+      allow delete: if isValidId(sectionId) && isAdmin();
+    }
+
+    // Admin Settings (location coordinates, Instagram link, orchard identity):
+    match /admin_settings/{settingId} {
+      allow get: if isValidId(settingId);
+      allow list: if true;
+      allow create, update: if isValidId(settingId) && isAdmin();
+      allow delete: if isValidId(settingId) && isAdmin();
+    }
+  }
+}

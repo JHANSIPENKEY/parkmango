@@ -1,0 +1,105 @@
+{
+  "entities": {
+    "MangoVariety": {
+      "title": "MangoVariety",
+      "description": "Botanical and horticultural information for a mango variety grown or documented in the orchard.",
+      "type": "object",
+      "properties": {
+        "varietyName": { "type": "string", "description": "Name of the mango variety", "maxLength": 150 },
+        "slug": { "type": "string", "description": "URL-friendly slug", "maxLength": 150 },
+        "shortDescription": { "type": "string", "description": "Brief summary", "maxLength": 500 },
+        "fullDescription": { "type": "string", "description": "Comprehensive botanical and horticultural description", "maxLength": 10000 },
+        "mainImageUrl": { "type": "string", "description": "Primary high-resolution photograph URL", "maxLength": 2048 },
+        "galleryImages": { "type": "array", "description": "Additional photograph URLs" },
+        "origin": { "type": "string", "description": "Geographical region or orchard origin", "maxLength": 200 },
+        "taste": { "type": "string", "description": "Flavour profile and sweetness descriptors", "maxLength": 500 },
+        "colour": { "type": "string", "description": "Skin and pulp coloration", "maxLength": 300 },
+        "texture": { "type": "string", "description": "Flesh texture, fiber content, and juiciness", "maxLength": 300 },
+        "season": { "type": "string", "description": "Peak harvesting season and months", "maxLength": 200 },
+        "characteristics": { "type": "string", "description": "Agronomic and botanical characteristics", "maxLength": 2000 },
+        "specialFeatures": { "type": "string", "description": "Notable characteristics or unique traits", "maxLength": 2000 },
+        "customSections": { "type": "array", "description": "Custom administrator-defined sub-sections" },
+        "isPublished": { "type": "boolean", "description": "Whether visible to the public" },
+        "createdAt": { "type": "string", "description": "Creation timestamp" },
+        "updatedAt": { "type": "string", "description": "Last update timestamp" }
+      },
+      "required": ["varietyName", "slug", "shortDescription", "mainImageUrl", "isPublished"]
+    },
+    "WebsiteContent": {
+      "title": "WebsiteContent",
+      "description": "Editorial section copy and featured media for the public website pages.",
+      "type": "object",
+      "properties": {
+        "sectionName": { "type": "string", "description": "Unique key identifier for the section", "maxLength": 100 },
+        "heading": { "type": "string", "description": "Section title or headline", "maxLength": 300 },
+        "description": { "type": "string", "description": "Rich explanatory narrative or paragraph text", "maxLength": 5000 },
+        "imageUrl": { "type": "string", "description": "Accompanying section photography", "maxLength": 2048 },
+        "updatedAt": { "type": "string", "description": "Last update timestamp" }
+      },
+      "required": ["sectionName", "heading", "description"]
+    },
+    "AdminSettings": {
+      "title": "AdminSettings",
+      "description": "Site-wide configuration, location coordinates, Instagram info, and orchard metadata.",
+      "type": "object",
+      "properties": {
+        "adminUid": { "type": "string", "description": "UID of the master orchard administrator", "maxLength": 128 },
+        "adminEmail": { "type": "string", "description": "Email address of the administrator", "maxLength": 200 },
+        "websiteName": { "type": "string", "description": "Display name of the site", "maxLength": 100 },
+        "tagline": { "type": "string", "description": "Site tagline", "maxLength": 300 },
+        "contactDetails": { "type": "object", "description": "Orchard location and contact coordinates" },
+        "socialLinks": { "type": "object", "description": "Official @park_mangoes Instagram profile, post embed URLs, curated Instagram photos, and social links" },
+        "profileInfo": { "type": "object", "description": "Orchard curator profile display information" },
+        "updatedAt": { "type": "string", "description": "Last update timestamp" }
+      },
+      "required": ["websiteName"]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Registered administrator document used for security rule verification.",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "description": "Admin email", "maxLength": 200 },
+        "role": { "type": "string", "description": "Administrative role", "maxLength": 50 },
+        "createdAt": { "type": "string", "description": "Registration timestamp" }
+      },
+      "required": ["email", "role"]
+    },
+    "AuthorizedAdmin": {
+      "title": "AuthorizedAdmin",
+      "description": "Whitelist of administrator emails authorized to log into the Park Mango console.",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "description": "Authorized admin email address", "maxLength": 200 },
+        "displayName": { "type": "string", "description": "Optional curator name", "maxLength": 120 },
+        "role": { "type": "string", "description": "Assigned admin role", "maxLength": 60 },
+        "loginMethod": { "type": "string", "description": "Google or Email/Password", "maxLength": 40 },
+        "addedBy": { "type": "string", "description": "Email of the admin who granted access", "maxLength": 200 },
+        "createdAt": { "type": "string", "description": "Creation timestamp" }
+      },
+      "required": ["email", "role"]
+    }
+  },
+  "firestore": {
+    "/mango_varieties/{varietyId}": {
+      "schema": "MangoVariety",
+      "description": "Collection of all mango varieties, both published and drafts."
+    },
+    "/website_content/{sectionId}": {
+      "schema": "WebsiteContent",
+      "description": "Customizable website sections (hero, orchard story, profile bio)."
+    },
+    "/admin_settings/{settingId}": {
+      "schema": "AdminSettings",
+      "description": "Site-wide settings, location coordinates, and Instagram configuration."
+    },
+    "/admins/{uid}": {
+      "schema": "AdminUser",
+      "description": "Allowed administrator UIDs for access control."
+    },
+    "/authorized_admins/{email}": {
+      "schema": "AuthorizedAdmin",
+      "description": "Additional authorized administrator emails managed by existing admins."
+    }
+  }
+}

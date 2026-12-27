@@ -1,0 +1,62 @@
+@import "tailwindcss";
+
+@layer base {
+  body {
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    color: #1f2937;
+    background-color: #faf7f2;
+    overflow-x: hidden;
+  }
+
+  h1, h2, h3, .font-serif {
+    font-family: 'Playfair Display', Georgia, serif;
+  }
+}
+
+/* Custom mango glow and botanical utility classes */
+.bg-cream-warm {
+  background-color: #fcfaf6;
+}
+
+.bg-cream-subtle {
+  background-color: #f7f3eb;
+}
+
+.bg-mango-dark {
+  background-color: #0d281e;
+}
+
+.text-mango-dark {
+  color: #0d281e;
+}
+
+.bg-mango-amber {
+  background-color: #e67e22;
+}
+
+.text-mango-amber {
+  color: #d97706;
+}
+
+.border-mango-amber {
+  border-color: #f59e0b;
+}
+
+/* Custom scrollbar for clean dashboard & image galleries */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #f1ede4;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
